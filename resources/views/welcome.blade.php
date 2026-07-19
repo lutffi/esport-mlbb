@@ -86,9 +86,12 @@
         </div>
     </div>
 
+    <!-- Three.js Background Canvas -->
+    <canvas id="three-canvas" class="fixed top-0 left-0 w-screen h-screen -z-10 opacity-50 pointer-events-none"></canvas>
+
     <!-- Hero Section -->
-    <div class="relative pt-32 pb-20 sm:pt-40 sm:pb-24 hero-pattern min-h-screen flex items-center">
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <div id="hero-section" class="relative pt-32 pb-20 sm:pt-40 sm:pb-24 hero-pattern min-h-screen flex items-center overflow-hidden">
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <h1 class="text-5xl sm:text-7xl font-extrabold tracking-tight text-white esport-font mb-4">
                 <span class="block">CHAMPIONSHIP</span>
                 <span class="block text-transparent bg-clip-text bg-gradient-to-r from-esport-blue to-esport-purple text-glow-blue">MOBILE LEGENDS</span>
@@ -159,10 +162,11 @@
                     </ul>
                 </div>
                 <div class="relative h-full min-h-[300px] rounded-2xl overflow-hidden bg-gray-800 border border-gray-700 flex items-center justify-center">
-                    <div class="text-esport-purple opacity-50 flex flex-col items-center">
-                        <svg class="w-24 h-24 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span class="esport-font tracking-widest uppercase">Teaser Trailer</span>
-                    </div>
+                    <video class="w-full h-full object-cover" controls preload="metadata" poster="">
+                        <!-- GANTI 'video/trailer.mp4' DENGAN LOKASI DAN NAMA FILE VIDEO ANDA DI FOLDER PUBLIC -->
+                        <source src="{{ asset('video/trailer.mp4') }}" type="video/mp4">
+                        Maaf, browser Anda tidak mendukung pemutaran video.
+                    </video>
                 </div>
             </div>
         </div>
@@ -179,7 +183,7 @@
             
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-end justify-center">
                 <!-- 2nd Place -->
-                <div class="bg-gray-800 rounded-t-2xl p-6 border-t-4 border-l border-r border-gray-600 text-center transform transition-transform hover:-translate-y-2">
+                <div class="bg-gray-800 rounded-2xl p-6 border-2 border-gray-600 border-t-4 text-center transform transition-transform hover:-translate-y-2">
                     <div class="text-4xl mb-4">🥈</div>
                     <h3 class="text-2xl font-bold esport-font text-gray-300 mb-2">JUARA 2</h3>
                     <div class="text-3xl font-bold text-white mb-4">Rp 15.000.000</div>
@@ -187,7 +191,7 @@
                 </div>
                 
                 <!-- 1st Place -->
-                <div class="bg-gradient-to-b from-gray-800 to-gray-900 rounded-t-2xl p-8 border-t-4 border-l border-r border-yellow-400 text-center shadow-[0_-10px_30px_rgba(250,204,21,0.2)] transform transition-transform hover:-translate-y-4 md:-mt-8 z-10">
+                <div class="bg-gradient-to-b from-gray-800 to-gray-900 rounded-2xl p-8 border-2 border-yellow-400 border-t-4 text-center shadow-[0_0_30px_rgba(250,204,21,0.2)] transform transition-transform hover:-translate-y-4 md:-mt-8 z-10">
                     <div class="text-6xl mb-4 animate-bounce">🏆</div>
                     <h3 class="text-3xl font-bold esport-font text-yellow-400 mb-2">JUARA 1</h3>
                     <div class="text-4xl font-bold text-white mb-4">Rp 25.000.000</div>
@@ -195,7 +199,7 @@
                 </div>
                 
                 <!-- 3rd Place -->
-                <div class="bg-gray-800 rounded-t-2xl p-6 border-t-4 border-l border-r border-amber-700 text-center transform transition-transform hover:-translate-y-2">
+                <div class="bg-gray-800 rounded-2xl p-6 border-2 border-amber-700 border-t-4 text-center transform transition-transform hover:-translate-y-2">
                     <div class="text-4xl mb-4">🥉</div>
                     <h3 class="text-2xl font-bold esport-font text-amber-600 mb-2">JUARA 3</h3>
                     <div class="text-3xl font-bold text-white mb-4">Rp 7.500.000</div>
@@ -372,6 +376,87 @@
     updateCountdown();
     setInterval(updateCountdown, 1000);
     @endif
+    </script>
+
+    <!-- Three.js Library & Custom Script -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+    const canvas = document.querySelector('#three-canvas');
+    if (canvas && typeof THREE !== 'undefined') {
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+        
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        camera.position.z = 30;
+
+        // Create particles (stars/dust)
+        const geometry = new THREE.BufferGeometry();
+        const particlesCount = 1500;
+        const posArray = new Float32Array(particlesCount * 3);
+
+        for(let i = 0; i < particlesCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 120;
+        }
+
+        geometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        
+        // Use esport blue color for particles
+        const material = new THREE.PointsMaterial({
+            size: 0.15,
+            color: 0x3B82F6,
+            transparent: true,
+            opacity: 0.8
+        });
+
+        const particlesMesh = new THREE.Points(geometry, material);
+        scene.add(particlesMesh);
+
+        // Mouse interaction for parallax
+        let mouseX = 0;
+        let mouseY = 0;
+        let targetX = 0;
+        let targetY = 0;
+
+        let windowHalfX = window.innerWidth / 2;
+        let windowHalfY = window.innerHeight / 2;
+
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX - windowHalfX);
+            mouseY = (event.clientY - windowHalfY);
+        });
+
+        // Animation Loop
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const elapsedTime = clock.getElapsedTime();
+
+            targetX = mouseX * 0.001;
+            targetY = mouseY * 0.001;
+
+            particlesMesh.rotation.y += 0.05 * (targetX - particlesMesh.rotation.y);
+            particlesMesh.rotation.x += 0.05 * (targetY - particlesMesh.rotation.x);
+            
+            // Subtle slow float
+            particlesMesh.position.y = Math.sin(elapsedTime * 0.2) * 1.5;
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // Handle resize
+        window.addEventListener('resize', () => {
+            windowHalfX = window.innerWidth / 2;
+            windowHalfY = window.innerHeight / 2;
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    }
     </script>
 </body>
 </html>

@@ -57,7 +57,7 @@ class DashboardController extends Controller
         ]);
 
         // Pastikan winner_team_id adalah salah satu dari team_a_id atau team_b_id
-        if ($request->temp_winner_team_id != $match->team_a_id && $request->temp_winner_team_id != $match->temp_b_id) {
+        if ($request->temp_winner_team_id != $match->team_a_id && $request->temp_winner_team_id != $match->team_b_id) {
             return back()->with('error', 'Pemenang harus salah satu dari tim yang bertanding.');
         }
 
